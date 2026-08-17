@@ -1,64 +1,86 @@
 import streamlit as st
 from fpdf import FPDF
 
-st.title("AI Resume Builder")
-st.write("Apna professional resume banayein")
+# Page ka title aur icon
+st.set_page_config(page_title="AI Resume Builder", page_icon="📄")
 
-# Input fields
-name = st.text_input("Full Name")
-email = st.text_input("Email")
-phone = st.text_input("Phone Number")
-skills = st.text_area("Skills")
-education = st.text_area("Education")
-experience = st.text_area("Experience")
+# Heading
+st.title("📄 AI Resume Builder")
+st.write("**Apna professional resume banayein**")
 
-# Generate Resume Button
-if st.button("Generate Resume"):
-    st.subheader("Your Resume")
+st.divider()
+
+# User se Input Lena
+st.subheader("Personal Details")
+name = st.text_input("Full Name*", placeholder="Nisha Kumari")
+email = st.text_input("Email*", placeholder="nisha@gmail.com")
+phone = st.text_input("Phone Number*", placeholder="+91 9876543210")
+
+st.subheader("Skills")
+skills = st.text_area("Apni Skills Likho*", placeholder="Python, Streamlit, GitHub, Data Analysis")
+
+st.subheader("Education")
+education = st.text_area("Education Details*", placeholder="B.Tech CSE, XYZ College, 2022-2026")
+
+st.subheader("Experience / Projects")
+experience = st.text_area("Experience ya Projects*", placeholder="AI Resume Builder - IBM SkillsBuild Project")
+
+st.divider()
+
+# PDF Banane Ka Function
+def create_pdf():
+    pdf = FPDF()
+    pdf.add_page()
     
-    st.write(f"**Name:** {name}")
-    st.write(f"**Email:** {email}")
-    st.write(f"**Phone:** {phone}")
-    st.write(f"**Skills:** {skills}")
-    st.write(f"**Education:** {education}")
-    st.write(f"**Experience:** {experience}")
+    # Title
+    pdf.set_font("Arial", 'B', 20)
+    pdf.cell(0, 10, 'RESUME', 0, 1, 'C')
+    pdf.ln(10)
     
-    st.success("Resume Generated Successfully!")
+    # Name
+    pdf.set_font("Arial", 'B', 16)
+    pdf.cell(0, 10, name, 0, 1, 'C')
+    pdf.ln(5)
     
-    # PDF Generate Function
-    def create_pdf():
-        pdf = FPDF()
-        pdf.add_page()
-        pdf.set_font("Arial", size=16)
-        pdf.cell(200, 10, txt="Resume", ln=True, align='C')
-        pdf.ln(10)
+    # Contact Info
+    pdf.set_font("Arial", '', 11)
+    pdf.cell(0, 8, f"Email: {email} | Phone: {phone}", 0, 1, 'C')
+    pdf.ln(10)
+    
+    # Skills
+    pdf.set_font("Arial", 'B', 14)
+    pdf.cell(0, 10, 'SKILLS', 0, 1, 'L')
+    pdf.set_font("Arial", '', 11)
+    pdf.multi_cell(0, 8, skills)
+    pdf.ln(5)
+    
+    # Education
+    pdf.set_font("Arial", 'B', 14)
+    pdf.cell(0, 10, 'EDUCATION', 0, 1, 'L')
+    pdf.set_font("Arial", '', 11)
+    pdf.multi_cell(0, 8, education)
+    pdf.ln(5)
+    
+    # Experience
+    pdf.set_font("Arial", 'B', 14)
+    pdf.cell(0, 10, 'EXPERIENCE / PROJECTS', 0, 1, 'L')
+    pdf.set_font("Arial", '', 11)
+    pdf.multi_cell(0, 8, experience)
+    
+    # PDF ko bytes me return karo - Ye sabse important hai
+    return pdf.output(dest='S')
+
+# Button Dabane Pe PDF Banao aur Download Do
+if st.button("Generate Resume", type="primary"):
+    if name and email and phone and skills and education and experience:
+        pdf_bytes = create_pdf()
+        st.success("Resume Generated Successfully! ✅")
         
-        pdf.set_font("Arial", size=12)
-        pdf.cell(200, 10, txt=f"Name: {name}", ln=True)
-        pdf.cell(200, 10, txt=f"Email: {email}", ln=True)
-        pdf.cell(200, 10, txt=f"Phone: {phone}", ln=True)
-        pdf.ln(5)
-        pdf.multi_cell(0, 10, txt=f"Skills: {skills}")
-        pdf.ln(5)
-        pdf.multi_cell(0, 10, txt=f"Education: {education}")
-        pdf.ln(5)
-        pdf.multi_cell(0, 10, txt=f"Experience: {experience}")
-        
-        return pdf.output(dest='S')
-    
-    # Download Button
-    pdf_file = create_pdf()
-    st.download_button(
-        label="📄 Download Resume as PDF",
-        data=pdf_file,
-        file_name=f"{name}_Resume.pdf",
-        mime="application/pdf"
-    )
-    
-    # AI Summary Section
-    st.markdown("---")
-    st.subheader("✨ AI Generated Summary")
-    
-    summary = f"""Motivated B.Tech CSE student at GNIOT with foundational knowledge in {skills}. Currently building projects in Python and Streamlit. Eager to learn AI/ML technologies and contribute to innovative solutions. Strong problem-solving mindset with a passion for technology."""
-    
-    st.info(summary)
+        st.download_button(
+            label="📥 Download Resume as PDF",
+            data=pdf_bytes,
+            file_name=f"{name.replace(' ', '_')}_Resume.pdf",
+            mime="application/pdf"
+        )
+    else:
+        st.error("Please fill all the required fields marked with *")
