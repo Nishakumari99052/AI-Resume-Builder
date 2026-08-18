@@ -40,7 +40,7 @@ def create_pdf():
     pdf.cell(0, 8, 'EXPERIENCE / PROJECTS', 0, 1, 'L')
     pdf.set_font("Arial", '', 11)
     pdf.multi_cell(0, 6, experience.strip())
-    return pdf.output(dest='S')
+    return pdf.output(dest='S').encode('latin-1')
 
 if st.button("Generate Resume", type="primary"):
     if name.strip() and email.strip() and phone.strip() and skills.strip() and education.strip() and experience.strip():
